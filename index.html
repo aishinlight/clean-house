@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календар розхламлення: 5 днів</title>
+<meta name="description" content="Чек-лист-календар розхламлення на 5 днів: щодня нова зона, галочки зберігаються в браузері.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffdf6,#1c1228);--card:light-dark(#ffffff,#271a36);--ink:light-dark(#2b1a3d,#f6efff);
+ --soft:light-dark(#6b5a7d,#c9b8dc);--lem:light-dark(#ffd84a,#3a2a12);--lemInk:light-dark(#2b1a3d,#ffe27a);
+ --tom:light-dark(#e8432a,#ff7a5e);--kid:light-dark(#eaf3ff,#1f2a44);--kidInk:light-dark(#1d4fa8,#9cc2ff);
+ --line:light-dark(#e6dcef,#3b2c4d);--lock:light-dark(#f1ebf6,#221830)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* header */
+header{background:var(--lem);color:var(--lemInk);padding:clamp(24px,4vw,48px) 0 28px}
+h1{font-weight:900;font-size:clamp(30px,5.5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;max-width:60ch;font-size:17px}
+.prog{margin-top:22px;display:grid;gap:10px}
+.bar{height:16px;border:2px solid currentColor;border-radius:999px;overflow:hidden;background:light-dark(#fff8d6,#2a1f10);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--tom);border-radius:999px;transition:width .4s}
+.bar i.k{background:var(--kidInk);opacity:.55}
+.nums{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:800;align-items:baseline}
+.nums .hand{font-size:24px;color:var(--tom)}
+.start{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:15px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;font-weight:800}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor;padding:8px 16px}
+.start input{font:inherit;border:2px solid currentColor;border-radius:10px;padding:5px 8px;background:transparent;color:inherit}
+
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,14px);margin:28px 0 8px}
+.door{position:relative;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s}
+.door:hover{transform:translateY(-3px)}
+.door .dn{font-family:Caveat,cursive;font-size:clamp(34px,6vw,52px);line-height:.9;color:var(--tom)}
+.door b{font-size:clamp(11px,1.6vw,15px);line-height:1.15}
+.door small{font-size:12px;color:var(--soft)}
+.door.locked{background:var(--lock);border-style:dashed}
+.door.locked .dn{color:var(--soft)}
+.door.today{box-shadow:0 0 0 4px var(--lem)}
+.door.sel{background:var(--ink);color:var(--bg)}
+.door.sel small{color:inherit;opacity:.8}
+.door.done::after{content:"✓";position:absolute;top:-10px;right:-8px;background:var(--tom);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:900;font-size:16px}
+.mini{width:80%;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.mini i{display:block;height:100%;background:var(--tom)}
+
+/* day panel */
+.panel{border:2px solid var(--ink);border-radius:20px;background:var(--card);padding:clamp(18px,3vw,30px);margin:18px 0 28px}
+.ph{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.pill{background:var(--tom);color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;font-size:14px}
+.panel h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:900}
+.meta{color:var(--soft);font-size:15px;margin:4px 0 10px}
+.joke{font-family:Caveat,cursive;font-size:24px;line-height:1.15;color:var(--tom);margin:0 0 16px}
+h3{font-size:16px;font-weight:800;margin:18px 0 8px}
+.tokens{display:flex;flex-wrap:wrap;gap:8px}
+.tk{width:42px;height:42px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:800;font-size:15px;display:grid;place-items:center;transition:transform .1s}
+.tk:active{transform:scale(.92)}
+.tk[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff}
+.tk.kid{border-color:var(--kidInk);color:var(--kidInk)}
+.tk.kid[aria-pressed=true]{background:var(--kidInk);color:var(--bg)}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:6px}
+.box{border-radius:14px;padding:4px 16px 12px}
+.box.kid{background:var(--kid)}
+.box.kid h3{color:var(--kidInk)}
+ul.ck{list-style:none;padding:0;margin:0}
+ul.ck li{border-bottom:1px dashed var(--line)}
+ul.ck li:last-child{border-bottom:0}
+ul.ck label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+ul.ck input{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--ink);border-radius:5px;background:var(--card);cursor:pointer;display:grid;place-content:center}
+.kid ul.ck input{border-color:var(--kidInk)}
+ul.ck input:checked{background:var(--tom);border-color:var(--tom)}
+.kid ul.ck input:checked{background:var(--kidInk);border-color:var(--kidInk)}
+ul.ck input:checked::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+ul.ck input:checked+span{text-decoration:line-through;text-decoration-color:var(--tom);opacity:.65}
+.mot{margin-top:18px;background:var(--lem);color:var(--lemInk);border-radius:14px;padding:12px 16px;font-weight:600}
+.mot b{font-weight:900}
+.win{margin-top:14px;font-family:Caveat,cursive;font-size:30px;color:var(--tom);text-align:center;display:none}
+.win.on{display:block;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.lockmsg{text-align:center;padding:30px 10px}
+.lockmsg .big{font-size:54px;line-height:1}
+.lockmsg p{margin:8px 0 16px}
+
+/* rules */
+details{border:2px solid var(--ink);border-radius:16px;background:var(--card);margin:0 0 14px;padding:4px 18px}
+summary{font-weight:900;font-size:19px;padding:10px 0;cursor:pointer}
+details ol,details ul{margin:0 0 14px;padding-left:22px}
+details li{margin:6px 0}
+footer{padding:10px 0 40px;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+footer button{background:none;border:0;text-decoration:underline;color:inherit;padding:0}
+
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+#confetti span{position:absolute;top:-30px;font-size:24px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+@media (max-width:640px){
+ .cols{grid-template-columns:1fr}
+ .doors{gap:5px}
+ .door{padding:8px 2px 8px;border-radius:12px}
+ .door small{display:none}
+ .tk{width:38px;height:38px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Календар розхламлення</h1>
+  <p class="lead">П'ять днів, п'ять зон, щодня на 5 речей більше. Відкривайте по одному віконцю на день, як адвент-календар, тільки замість шоколадки Ви отримуєте вільну полицю.</p>
+  <div class="prog">
+   <div class="bar" aria-hidden="true"><i class="k" id="barKid"></i><i id="barMain"></i></div>
+   <div class="nums">
+    <span id="numMain">0 з 75 речей</span>
+    <span id="numKid" style="color:var(--kidInk)">з дитячими: 0 з 100</span>
+    <span class="hand" id="cheer"></span>
+   </div>
+  </div>
+  <div class="start" id="startBox"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <nav class="doors" id="doors" aria-label="Дні челенджу"></nav>
+ <section class="panel" id="panel" aria-live="polite"></section>
+
+ <details>
+  <summary>Золоті правила</summary>
+  <ol>
+   <li><b>Правило дубля.</b> З однакових речей залиште найкращу, а решту віддайте тим, кому вони потрібні.</li>
+   <li><b>Правило року.</b> Якщо річ не знадобилася за останній рік, найімовірніше, вона не знадобиться й надалі.</li>
+   <li><b>Правило «Купили б зараз?»</b> Якщо сьогодні Ви не купили б цю річ, їй час іти.</li>
+   <li><b>Правило зламаного.</b> Що не полагодили за місяць, полагоджене вже не буде. Викидайте або віддавайте майстрам на запчастини.</li>
+   <li><b>Правило «на всяк випадок».</b> Якщо річ легко й недорого купити знову, її не варто тримати «про запас».</li>
+   <li><b>Правило подарунка.</b> Подарунок уже виконав свою роль, коли Вас порадував. Тримати його з почуття провини не обов'язково.</li>
+   <li><b>Правило 10 секунд.</b> Не можете за 10 секунд вирішити, чи потрібна річ? Кладіть її в коробку «сумніваюся».</li>
+   <li><b>Правило «одна зайшла, одна вийшла».</b> Після розхламлення кожна нова річ у домі означає, що одна стара йде.</li>
+   <li><b>Правило того самого дня.</b> Мішки й коробки виносяться з дому в день розбору, щоб речі не «повернулися» на полиці.</li>
+   <li><b>Правило одного кроку.</b> Розбирайте одну зону за раз і не переходьте до іншої, поки не закінчите першу.</li>
+  </ol>
+ </details>
+ <details>
+  <summary>Правила для дітей</summary>
+  <ul>
+   <li>Дитина має право останнього слова щодо своїх речей.</li>
+   <li>Іграшки, які віддаємо, ідуть іншим дітям, тож вони отримають «нове життя».</li>
+   <li>Один улюблений «скарб» можна лишити без жодних пояснень 💛</li>
+   <li>Дитина отримує посаду «головного інспектора»: сама обирає, що віддати, і сама відносить коробку. Посада почесна, зарплата обіймами.</li>
+   <li>Не розбираємо дитячі речі таємно, поки дитина в школі. Довіра дорожча за порожню полицю.</li>
+  </ul>
+ </details>
+ <details>
+  <summary>Підказки, щоб не здатися</summary>
+  <ul>
+   <li>Видимий прогрес мотивує, тож тисніть на квадратики: кожен це одна річ, що пішла з дому.</li>
+   <li>Пропустили день? Нічого страшного, просто продовжте завтра. Календар не ображається.</li>
+   <li>Три коробки: «викинути», «віддати», «сумніваюся». Якщо коробку «сумніваюся» місяць ніхто не відкриє, віддавайте не відкриваючи.</li>
+   <li>Виносьте речі з дому того ж дня, бо мішок у коридорі має звичку непомітно «розпаковуватися».</li>
+   <li>Після кожного дня влаштуйте собі маленьку нагороду ☕</li>
+   <li>Не розбирайте чужі речі без господаря. Власні полиці дають досить роботи.</li>
+   <li>Сил небагато? Зупиніться на 5 речах замість 25. П'ять теж рахується.</li>
+  </ul>
+ </details>
+
+ <footer>
+  <span>Галочки зберігаються лише в цьому браузері на цьому пристрої.</span>
+  <button type="button" id="reset">Почати все спочатку</button>
+ </footer>
+</main>
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+const DAYS=[
+ {n:5,name:"Ванна",time:"≈ 15 хвилин",joke:"Крем 2019 року вже не омолоджує. Хіба що полицю, коли зникне.",
+  adult:["Прострочена косметика, креми й сонцезахист","Засохлі зразки, пробники, готельні мініатюри","Старі зубні щітки, мочалки, губки","Порожні й майже порожні флакони","Зношені рушники, гумки й шпильки, що розтягнулися","Ліки з минулим терміном придатності (їх краще здати в аптеку)"],
+  kids:["Іграшки для ванни, які вже не цікаві або вкрилися пліснявою","Дитячі шампуні й гелі «з мультиками», якими вже не користуються","Зношені дитячі щітки й рушники з капюшоном","Бомбочки й набори для ванни, що вже розсипалися","Засохлі гелі для волосся, гумки, шпильки й «прикраси» з кіндерів"],
+  mot:"15 хвилин, і перша перемога вже Ваша. Почати це половина справи!"},
+ {n:10,name:"Кухня",time:"≈ 20 хвилин",joke:"Кришки без контейнерів не чекають на пару. Вони вже давно змирилися.",
+  adult:["Чашки без пари, тріснуті тарілки","Контейнери без кришок і кришки без контейнерів","Прострочені спеції, крупи, соуси","Пакет із пакетами (залиште кілька)","Дубльовані ополоники, лопатки, відкривачки","Гаджети, якими користувалися лише раз","Старі рушники, прихватки, засохлі губки"],
+  kids:["Ланчбокси й пляшки без кришок або ті, що протікають","Стаканчики й тарілки з мультиками, з яких «виросли»","Залишки святкових трубочок, серветок, одноразових ложок","Набори «юного кондитера» з неповним комплектом","Дрібнички з кіндерів і фастфуду, прострочені солодощі"],
+  mot:"Увімкніть три улюблені пісні й спробуйте встигнути до кінця третьої 🎵"},
+ {n:15,name:"Шафа з одягом",time:"≈ 30 хвилин",joke:"Джинси «колись схудну» тиснуть не лише в талії, а й на совість. Відпустіть обох.",
+  adult:["Одяг, який не вдягали понад рік","Те, що муляє, тисне або не пасує","Речі «колись схудну» і «колись пошию»","Шкарпетки й колготки з дірками або без пари","Розтягнуті футболки, вицвілі речі","Старі сумки, ремені, зношене взуття","Вішаки з хімчистки"],
+  kids:["Одяг і взуття, з яких дитина виросла","Шкарпетки без пари","Костюми зі свят і ранків, які вже малі","Шапки, рукавиці й шарфи, що зносилися","Спортивна форма з минулих гуртків"],
+  mot:"До кожної сумнівної речі ставте одне питання: «Чи купили б Ви це сьогодні?» Якщо ні, хай вона порадує когось іншого."},
+ {n:20,name:"Робоче місце і папери",time:"≈ 30 хвилин",joke:"Кабель невідомо від чого живе в шухляді довше, ніж техніка, від якої він був.",
+  adult:["Старі чеки, квитанції, рекламки","Інструкції від техніки, якої вже немає","Ручки, що не пишуть, засохлі маркери","Кабелі й зарядки невідомо від чого","Старі блокноти, листівки, візитки","Прострочені гарантії й купони","Батарейки, що сіли (здайте їх на переробку)"],
+  kids:["Засохлі фломастери, клей, зламані олівці","Розмальовки й зошити, де все вже заповнено","Старі шкільні роботи (найкращі сфотографуйте на пам'ять)","Набори для творчості, в яких бракує половини","Наліпки, грамоти й листівки, що просто лежать"],
+  mot:"Пограйте в «Бінго»: кабель-загадка, мертва ручка, чек, старший за рік. Знайшли всі три? Кубок дня Ваш 🏆"},
+ {n:25,name:"Вітальня і «гарячі точки»",time:"≈ 40 хвилин",joke:"Стілець з одягом нарешті дізнається, що він узагалі-то для сидіння.",
+  adult:["Книжки й журнали, які не перечитаєте","Декор, що лише збирає пил","Свічки-недогарки, засохлі квіти","Пульти від техніки, якої немає","Шухляда «з усяким» (ключі невідомо від чого, ґудзики, дрібниці)","Подушки й пледи, що зносилися","Речі зі «стільця з одягом», які давно не вдягали"],
+  kids:["Пазли й настільні ігри без деталей","Іграшки, що зламалися або вже не цікаві","Книжки, з яких дитина виросла","М'які іграшки, які давно ніхто не обіймає","Конструктори з неповним комплектом"],
+  mot:"Фінальний ривок! Зробіть фото «до/після» і подивіться, скільки повітря стало вдома 📸"}
+];
+const KEY="rozkhlamlennia-kalendar-v1";
+let S=load();
+function load(){try{return Object.assign({start:null,items:{},checks:{},peek:{}},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{start:null,items:{},checks:{},peek:{}}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addDays=(d,k)=>{const x=new Date(d);x.setDate(x.getDate()+k);return x};
+const fmt=d=>d.toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+
+function dayDate(i){return S.start?addDays(parse(S.start),i):null}
+function isOpen(i){if(!S.start)return i===0;return dayDate(i)<=today()||!!S.peek[i]}
+function todayIndex(){if(!S.start)return 0;const diff=Math.round((today()-parse(S.start))/864e5);return Math.max(0,Math.min(4,diff))}
+function cnt(i,kid){const a=S.items[i]||[];return a.filter((v,j)=>v&&(kid?j>=DAYS[i].n:j<DAYS[i].n)).length}
+
+let sel=todayIndex();
+
+function renderStart(){
+ const b=$("startBox");
+ if(!S.start){
+  b.innerHTML=`<button class="btn" id="go">Почати сьогодні</button><label>або оберіть дату старту <input type="date" id="sd"></label>`;
+  $("go").onclick=()=>{S.start=ymd(today());save();sel=0;all()};
+  $("sd").onchange=e=>{if(e.target.value){S.start=e.target.value;save();sel=todayIndex();all()}};
+ }else{
+  const end=dayDate(4);
+  b.innerHTML=`<span>Старт: <b>${fmt(parse(S.start))}</b>, фініш: <b>${fmt(end)}</b></span><label>змінити дату <input type="date" id="sd" value="${S.start}"></label>`;
+  $("sd").onchange=e=>{if(e.target.value){S.start=e.target.value;save();sel=todayIndex();all()}};
+ }
+}
+
+function renderProgress(){
+ let m=0,k=0;DAYS.forEach((d,i)=>{m+=cnt(i,false);k+=cnt(i,true)});
+ $("barMain").style.width=(m/100*100)+"%";
+ $("barKid").style.width=((m+k)/100*100)+"%";
+ $("numMain").textContent=`${m} з 75 речей`;
+ $("numKid").textContent=`з дитячими: ${m+k} з 100`;
+ const t=m+k;
+ $("cheer").textContent=t===0?"полиці чекають…":t<20?"старт є!":t<50?"процес пішов":t<75?"вже видно підлогу":t<100?"майже фініш!":"легендарно! 🎉";
+}
+
+function renderDoors(){
+ const tIdx=S.start?Math.round((today()-parse(S.start))/864e5):-1;
+ $("doors").innerHTML=DAYS.map((d,i)=>{
+  const open=isOpen(i),c=cnt(i,false)+cnt(i,true),done=cnt(i,false)>=d.n;
+  const dd=dayDate(i);
+  const cls=["door",open?"":"locked",i===tIdx?"today":"",i===sel?"sel":"",done?"done":""].join(" ");
+  return `<button class="${cls}" data-i="${i}" aria-label="День ${i+1}: ${d.name}${open?"":", ще закрито"}">
+   <span class="dn">${open?i+1:"🔒"}</span><b>${d.name}</b>
+   <small>${dd?fmt(dd):d.n+" речей"}</small>
+   <span class="mini"><i style="width:${Math.min(100,c/(d.n+5)*100)}%"></i></span></button>`}).join("");
+ document.querySelectorAll(".door").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderDoors();renderPanel();$("panel").scrollIntoView({behavior:"smooth",block:"nearest"})});
+}
+
+function renderPanel(){
+ const i=sel,d=DAYS[i],p=$("panel");
+ if(!isOpen(i)){
+  p.innerHTML=`<div class="lockmsg"><div class="big">🎁</div><h2>День ${i+1}: ${d.name}</h2>
+   <p>${S.start?`Це віконце відкриється <b>${fmt(dayDate(i))}</b>.`:"Спершу натисніть «Почати сьогодні» вгорі, і віконця відкриватимуться по одному на день."} Сюрпризи краще не розпаковувати завчасно… хоча хто ми такі, щоб Вас зупиняти.</p>
+   <button class="btn ghost" id="peek">Все одно зазирнути</button></div>`;
+  $("peek").onclick=()=>{S.peek[i]=true;save();all()};
+  return;
+ }
+ const arr=S.items[i]||[];
+ const tok=(j,kid)=>`<button class="tk${kid?" kid":""}" data-j="${j}" aria-pressed="${!!arr[j]}" aria-label="${kid?"Дитяча річ":"Річ"} ${kid?j-d.n+1:j+1}">${kid?j-d.n+1:j+1}</button>`;
+ const list=(key,items)=>`<ul class="ck">${items.map((t,j)=>{const on=(S.checks[i+key]||[])[j];return `<li><label><input type="checkbox" data-k="${key}" data-j="${j}" ${on?"checked":""}><span>${t}</span></label></li>`}).join("")}</ul>`;
+ p.innerHTML=`<div class="ph"><span class="pill">День ${i+1}</span><h2>${d.name}</h2></div>
+  <p class="meta">${d.n} речей · ${d.time}${S.start?" · "+fmt(dayDate(i)):""}</p>
+  <p class="joke">${d.joke}</p>
+  <h3>Скільки речей уже пішло з дому</h3>
+  <div class="tokens" id="tA">${Array.from({length:d.n},(_,j)=>tok(j,false)).join("")}</div>
+  <h3 style="color:var(--kidInk)">👧 Дитячий бонус +5</h3>
+  <div class="tokens" id="tK">${Array.from({length:5},(_,j)=>tok(d.n+j,true)).join("")}</div>
+  <p class="hint">Один квадратик це одна річ, яка вирушила у смітник, на благодійність або до нових господарів.</p>
+  <div class="cols">
+   <div class="box"><h3>Де шукати</h3>${list("a",d.adult)}</div>
+   <div class="box kid"><h3>👧 Дитячі речі (7–10 років)</h3>${list("k",d.kids)}</div>
+  </div>
+  <div class="mot"><b>✨ Мотивація:</b> ${d.mot}</div>
+  <div class="win" id="win">${i<4?"Віконце закрито на всі замки! Завтра нова зона 🎉":"Фініш! Ви неймовірні. Час для чогось смачного 🎉"}</div>`;
+ p.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{
+  const j=+b.dataset.j,a=S.items[i]=S.items[i]||[];const wasDone=cnt(i,false)>=d.n;
+  a[j]=!a[j];save();b.setAttribute("aria-pressed",!!a[j]);
+  const nowDone=cnt(i,false)>=d.n;
+  $("win").classList.toggle("on",nowDone);
+  if(nowDone&&!wasDone)confetti();
+  renderProgress();renderDoors();
+ });
+ p.querySelectorAll("ul.ck input").forEach(c=>c.onchange=()=>{
+  const k=i+c.dataset.k,a=S.checks[k]=S.checks[k]||[];a[+c.dataset.j]=c.checked;save();
+ });
+ $("win").classList.toggle("on",cnt(i,false)>=d.n);
+}
+
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const c=$("confetti"),e=["🎉","✨","🧹","📦","⭐","💛"];
+ for(let k=0;k<28;k++){const s=document.createElement("span");s.textContent=e[k%e.length];
+  s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.6+"s";c.appendChild(s);setTimeout(()=>s.remove(),3200)}
+}
+
+$("reset").onclick=()=>{if(confirm("Стерти всі галочки і дату старту?")){S={start:null,items:{},checks:{},peek:{}};save();sel=0;all()}};
+
+function all(){renderStart();renderProgress();renderDoors();renderPanel()}
+all();
+</script>
+</body>
+</html>
