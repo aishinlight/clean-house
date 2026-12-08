@@ -36,8 +36,15 @@ h1{font-weight:900;font-size:clamp(30px,5.5vw,48px);line-height:1.05;letter-spac
 .btn.ghost{background:transparent;color:inherit;border:2px solid currentColor;padding:8px 16px}
 .start input{font:inherit;border:2px solid currentColor;border-radius:10px;padding:5px 8px;background:transparent;color:inherit}
 
+.osoji{display:grid;grid-template-columns:1fr;gap:clamp(16px,3vw,36px);align-items:start;margin:32px 0 10px}
+.kanji{font-size:clamp(60px,9vw,104px);line-height:1;font-weight:400;letter-spacing:.04em}
+.tag{display:inline-block;background:var(--lem);color:var(--lemInk);font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.06em;border-radius:999px;padding:4px 14px}
+.osoji h2{font-size:clamp(24px,3.6vw,34px);line-height:1.1;font-weight:900;margin:12px 0 4px;text-wrap:balance}
+.osoji p{margin:0 0 10px;max-width:66ch}
+.hand.big{font-size:28px;color:var(--tom);margin:0 0 10px}
+h2.sec{font-size:clamp(22px,3vw,28px);font-weight:900;margin:30px 0 14px}
 /* doors */
-.doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,14px);margin:28px 0 8px}
+.doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,14px);margin:0 0 8px}
 .door{position:relative;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s}
 .door:hover{transform:translateY(-3px)}
 .door .dn{font-family:Caveat,cursive;font-size:clamp(34px,6vw,52px);line-height:.9;color:var(--tom)}
@@ -130,10 +137,18 @@ footer button{background:none;border:0;text-decoration:underline;color:inherit;p
 </header>
 
 <main class="wrap">
- <nav class="doors" id="doors" aria-label="Дні челенджу"></nav>
- <section class="panel" id="panel" aria-live="polite"></section>
-
- <details>
+ <section class="osoji">
+  <div class="kanji" lang="ja">大掃除</div>
+  <div>
+   <span class="tag">Японський ритуал</span>
+   <h2>Японці не пускають Новий рік у захаращений дім</h2>
+   <p class="hand big">осоджі = «велике прибирання»</p>
+   <p>Наприкінці грудня в Японії вся родина вичищає дім до блиску. Традиція походить від давнього ритуалу <b>сусухарай</b>, «вимітання сажі»: так звільняли місце для божества Нового року.</p>
+   <p>Ми робимо свою версію: <b>5 днів, 5 зон, щодня на 5 речей більше</b>. Разом 75 речей, а з дитячим бонусом +5 щодня усі 100. Рахуємо речі, які йдуть з дому: викинути, віддати або здати на переробку.</p>
+  </div>
+ </section>
+ <h2 class="sec">Правила і підказки</h2>
+ <details open>
   <summary>Золоті правила</summary>
   <ol>
    <li><b>Правило дубля.</b> З однакових речей залиште найкращу, а решту віддайте тим, кому вони потрібні.</li>
@@ -148,7 +163,7 @@ footer button{background:none;border:0;text-decoration:underline;color:inherit;p
    <li><b>Правило одного кроку.</b> Розбирайте одну зону за раз і не переходьте до іншої, поки не закінчите першу.</li>
   </ol>
  </details>
- <details>
+ <details open>
   <summary>Правила для дітей</summary>
   <ul>
    <li>Дитина має право останнього слова щодо своїх речей.</li>
@@ -158,7 +173,7 @@ footer button{background:none;border:0;text-decoration:underline;color:inherit;p
    <li>Не розбираємо дитячі речі таємно, поки дитина в школі. Довіра дорожча за порожню полицю.</li>
   </ul>
  </details>
- <details>
+ <details open>
   <summary>Підказки, щоб не здатися</summary>
   <ul>
    <li>Видимий прогрес мотивує, тож тисніть на квадратики: кожен це одна річ, що пішла з дому.</li>
@@ -170,6 +185,10 @@ footer button{background:none;border:0;text-decoration:underline;color:inherit;p
    <li>Сил небагато? Зупиніться на 5 речах замість 25. П'ять теж рахується.</li>
   </ul>
  </details>
+
+ <h2 class="sec">Ваш календар</h2>
+ <nav class="doors" id="doors" aria-label="Дні челенджу"></nav>
+ <section class="panel" id="panel" aria-live="polite"></section>
 
  <footer>
   <span>Галочки зберігаються лише в цьому браузері на цьому пристрої.</span>
