@@ -221,7 +221,7 @@ const DAYS=[
   mot:"Фінальний ривок! Зробіть фото «до/після» і подивіться, скільки повітря стало вдома 📸"}
 ];
 const KEY="rozkhlamlennia-kalendar-v1";
-let S=load();
+let S=load();S.peek={};
 function load(){try{return Object.assign({start:null,items:{},checks:{},peek:{}},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{start:null,items:{},checks:{},peek:{}}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -234,7 +234,7 @@ const fmt=d=>d.toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 
 function dayDate(i){return S.start?addDays(parse(S.start),i):null}
-function isOpen(i){if(!S.start)return i===0;return dayDate(i)<=today()||!!S.peek[i]}
+function isOpen(i){if(!S.start)return i===0;return dayDate(i)<=today()}
 function todayIndex(){if(!S.start)return 0;const diff=Math.round((today()-parse(S.start))/864e5);return Math.max(0,Math.min(4,diff))}
 function cnt(i,kid){const a=S.items[i]||[];return a.filter((v,j)=>v&&(kid?j>=DAYS[i].n:j<DAYS[i].n)).length}
 
@@ -243,13 +243,13 @@ let sel=todayIndex();
 function renderStart(){
  const b=$("startBox");
  if(!S.start){
-  b.innerHTML=`<button class="btn" id="go">Почати сьогодні</button><label>або оберіть дату старту <input type="date" id="sd"></label>`;
+  b.innerHTML=`<button class="btn" id="go">Почати сьогодні</button><label>або оберіть дату старту <input type="date" id="sd" min="${ymd(today())}"></label>`;
   $("go").onclick=()=>{S.start=ymd(today());save();sel=0;all()};
-  $("sd").onchange=e=>{if(e.target.value){S.start=e.target.value;save();sel=todayIndex();all()}};
+  $("sd").onchange=e=>{if(e.target.value&&parse(e.target.value)>=today()){S.start=e.target.value;save();sel=todayIndex();all()}};
  }else{
   const end=dayDate(4);
-  b.innerHTML=`<span>Старт: <b>${fmt(parse(S.start))}</b>, фініш: <b>${fmt(end)}</b></span><label>змінити дату <input type="date" id="sd" value="${S.start}"></label>`;
-  $("sd").onchange=e=>{if(e.target.value){S.start=e.target.value;save();sel=todayIndex();all()}};
+  b.innerHTML=`<span>Старт: <b>${fmt(parse(S.start))}</b>, фініш: <b>${fmt(end)}</b></span><label>змінити дату <input type="date" id="sd" value="${S.start}" min="${ymd(today())}"></label>`;
+  $("sd").onchange=e=>{if(e.target.value&&parse(e.target.value)>=today()){S.start=e.target.value;save();sel=todayIndex();all()}};
  }
 }
 
@@ -280,9 +280,7 @@ function renderPanel(){
  const i=sel,d=DAYS[i],p=$("panel");
  if(!isOpen(i)){
   p.innerHTML=`<div class="lockmsg"><div class="big">🎁</div><h2>День ${i+1}: ${d.name}</h2>
-   <p>${S.start?`Це віконце відкриється <b>${fmt(dayDate(i))}</b>.`:"Спершу натисніть «Почати сьогодні» вгорі, і віконця відкриватимуться по одному на день."} Сюрпризи краще не розпаковувати завчасно… хоча хто ми такі, щоб Вас зупиняти.</p>
-   <button class="btn ghost" id="peek">Все одно зазирнути</button></div>`;
-  $("peek").onclick=()=>{S.peek[i]=true;save();all()};
+   <p>${S.start?`Це віконце відкриється <b>${fmt(dayDate(i))}</b>.`:"Спершу натисніть «Почати сьогодні» вгорі, і віконця відкриватимуться по одному на день."} Сюрпризи не розпаковують завчасно, тож поки що віконце на замку 🔒</p></div>`;
   return;
  }
  const arr=S.items[i]||[];
